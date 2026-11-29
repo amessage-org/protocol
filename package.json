@@ -1,16 +1,14 @@
 {
-  "name": "beacon-protocol",
-  "version": "0.2.0",
+  "name": "amessage-protocol",
+  "version": "1.0.0",
   "private": true,
-  "description": "The Beacon protocol: the spec, its JSON Schema, OpenAPI and examples.",
+  "description": "The aMessage REST API contract, as OpenAPI.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "check": "node check.mjs"
   },
   "devDependencies": {
-    "ajv": "^8.20.0",
-    "ajv-formats": "3.0.1",
     "yaml": "2.9.1"
   }
 }

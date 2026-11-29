@@ -1,46 +1,45 @@
-// Checks the spec by hand (`npm run check`): every example is a valid beacon, and openapi.yaml
-// reads and describes the same beacon as the schema. Run it before every commit.
+// Checks the contract by hand (`npm run check`): openapi.yaml reads, every $ref in it points at
+// something that exists, and no two operations share an operationId. Run it before every commit.
 
-import { readdirSync, readFileSync } from 'node:fs'
-import Ajv2020 from 'ajv/dist/2020.js'
-import addFormats from 'ajv-formats'
+import { readFileSync } from 'node:fs'
 import { parse } from 'yaml'
 
-const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const schema = JSON.parse(read('./schema/beacon.schema.json'))
-const ajv = new Ajv2020({ allErrors: true })
-ajv.addKeyword('example')
-addFormats(ajv)
-const valid = ajv.compile(schema)
+const openapi = parse(readFileSync(new URL('./openapi.yaml', import.meta.url), 'utf8'))
 
 let failed = 0
-const fail = (what, detail) => {
+const fail = (detail) => {
   failed++
-  console.log(`FAIL ${what}: ${detail}`)
+  console.log(`FAIL openapi.yaml: ${detail}`)
 }
 
-const examples = readdirSync(new URL('./examples/', import.meta.url)).filter((f) => f.endsWith('.json'))
-for (const file of examples) {
-  const beacon = JSON.parse(read(`./examples/${file}`))
-  if (!valid(beacon)) fail(file, ajv.errorsText(valid.errors))
-  else if ([...beacon.beacon.text].length > 600) fail(file, 'text is over 600 characters')
-  else console.log(`ok   ${file}`)
-}
+if (!/^3\./.test(String(openapi.openapi))) fail(`openapi is ${openapi.openapi}, not 3.x`)
+if (!openapi.paths || Object.keys(openapi.paths).length === 0) fail('no paths')
 
-const openapi = parse(read('./openapi.yaml'))
-const component = openapi.components?.schemas?.Beacon
-if (!component) fail('openapi.yaml', 'no Beacon schema')
-else {
-  const plain = (s) => JSON.stringify(s).replaceAll('#/components/schemas/', '#/$defs/')
-  const { $schema, $id, title, description, $defs, ...beacon } = schema
-  if (plain(component) !== plain(beacon)) fail('openapi.yaml', 'its Beacon differs from schema/beacon.schema.json')
-  for (const [name, def] of Object.entries($defs))
-    if (plain(openapi.components.schemas[name]) !== plain(def))
-      fail('openapi.yaml', `its ${name} differs from schema/beacon.schema.json`)
-  if (failed === 0) console.log(`ok   openapi.yaml (${Object.keys(openapi.paths).length} paths)`)
+const resolve = (ref) =>
+  ref
+    .slice(2)
+    .split('/')
+    .map((part) => part.replaceAll('~1', '/').replaceAll('~0', '~'))
+    .reduce((node, part) => (node == null ? undefined : node[part]), openapi)
+
+const operationIds = new Map()
+const walk = (node, where) => {
+  if (Array.isArray(node)) return node.forEach((item, i) => walk(item, `${where}/${i}`))
+  if (node === null || typeof node !== 'object') return
+  for (const [key, value] of Object.entries(node)) {
+    if (key === '$ref' && typeof value === 'string') {
+      if (!value.startsWith('#/')) fail(`${where} refers outside the file: ${value}`)
+      else if (resolve(value) === undefined) fail(`${where} refers to ${value}, which isn't there`)
+    } else if (key === 'operationId' && typeof value === 'string') {
+      if (operationIds.has(value)) fail(`operationId ${value} is used by ${operationIds.get(value)} and ${where}`)
+      else operationIds.set(value, where)
+    } else walk(value, `${where}/${key}`)
+  }
 }
+walk(openapi, '#')
 
 if (failed) {
   console.log(`${failed} failed`)
   process.exit(1)
 }
+console.log(`ok   openapi.yaml (${Object.keys(openapi.paths).length} paths, ${operationIds.size} operations)`)

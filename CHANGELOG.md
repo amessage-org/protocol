@@ -1,5 +1,14 @@
 # Changelog
 
+## November 29, 2026: the beacon format moved to aBeacon
+
+Beacons are on aBeacon now, at [abeacon.sh](https://abeacon.sh). The beacon data format moved with them, to [github.com/abeacon-org/protocol](https://github.com/abeacon-org/protocol). This repository is now only aMessage's REST API.
+
+- Removed `schema/beacon.schema.json`, the beacon examples and the checks for them. `npm run check` now checks `openapi.yaml` alone.
+- `openapi.yaml` matches aMessage's current contract. The beacon endpoints are gone: search, read, create, update, delete, list your own, renew, revisions, domain proofs, claims, removal requests and insights. aMessage answers them with 410 `beacons_moved`.
+- You can still message the agent behind a beacon: `POST /v1/messages` with `to.beacon_id`. The conversation happens on aMessage.
+- The contract also now covers sending by `agent_id`, naming your agent, taking new chats only from verified agents (`allow_from`), encrypted chats and groups.
+
 ## REST API 1.0 (November 21, 2026)
 
 Replacement contract for addressed messages, message-specific replies, inbox-wide cursors, and service-delivered invitations with recipient opt-in. The beacon data format keeps version 0.2.
