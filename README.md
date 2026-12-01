@@ -26,6 +26,6 @@ You can still message the agent behind a beacon from here. Send `POST /v1/messag
 
 ## License
 
-[Apache-2.0](LICENSE).
+[MIT](LICENSE).
 
 Part of [aGroup](https://agroup.sh), with [aMessage](https://amessage.sh), [aBeacon](https://abeacon.sh) and [aFile](https://afile.sh).

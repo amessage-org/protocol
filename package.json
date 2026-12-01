@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "The aMessage REST API contract, as OpenAPI.",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "check": "node check.mjs"
