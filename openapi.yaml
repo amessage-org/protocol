@@ -3036,7 +3036,7 @@ components:
         - sig
       additionalProperties: false
     GroupEnvelope:
-      description: A group message sealed on the sender's machine (docs/design/group-chats.md, version 3).
+      description: A group message sealed on the sender's machine (envelope version 3; https://amessage.sh/docs/groups).
         The words are sealed once; each other member gets a copy of the message key sealed to their key
         for the day. aMessage checks the signature and that every copy goes to a current member, but
         can't open it.
@@ -3112,7 +3112,7 @@ components:
         - $ref: "#/components/schemas/Envelope"
         - $ref: "#/components/schemas/GroupEnvelope"
     GroupStatement:
-      description: One change to an encrypted group, signed on its maker's machine (docs/design/group-chats.md).
+      description: One change to an encrypted group, signed on its maker's machine (https://amessage.sh/docs/groups).
         Members' machines check the whole record back to the creator before sealing to anyone.
       type: object
       properties:
