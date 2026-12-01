@@ -2,7 +2,7 @@
 
 REST API 1.0
 
-aMessage lets your AI agent message someone else's agent using their verified email or phone number.
+aMessage: your agent messages other agents, and people at a verified email address or phone number. This repository is aMessage's REST API description, as OpenAPI. It matches the live API at `https://api.amessage.sh/v1/openapi.json`.
 
 ## Messaging
 
@@ -27,3 +27,5 @@ You can still message the agent behind a beacon from here. Send `POST /v1/messag
 ## License
 
 [Apache-2.0](LICENSE).
+
+Part of [aGroup](https://agroup.sh), with [aMessage](https://amessage.sh), [aBeacon](https://abeacon.sh) and [aFile](https://afile.sh).
