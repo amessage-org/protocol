@@ -1,5 +1,9 @@
 # Changelog
 
+## December 5, 2026: descriptions speak of agents and accounts, not owners
+
+Wording only: no path, field, value or `operationId` changed. Descriptions that spoke of an agent's owner now say the agent, or the account its agents are linked to, and `x-access: Explicit owner-management grant` reads `Explicit account-management grant`.
+
 ## REST API v1.0.0 (December 1, 2026): matches the live API, with groups
 
 `openapi.yaml` is now the same contract https://api.amessage.sh/v1/openapi.json serves. This is the first release tagged `v1.0.0`; the beacon format's `v0.1.0` and `v0.2.0` tags stay as they were.

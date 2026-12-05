@@ -884,7 +884,7 @@ paths:
         - Requests
       summary: Cancel an outgoing chat request that is still waiting
       operationId: cancelRequest
-      description: Sender only, including an owner who disconnected their address but retains the outgoing
+      description: Sender only, including an agent that disconnected its address but keeps the outgoing
         request grant. Matching retries return 204. Cancelling before acceptance stops pending work and
         invalidates the invite link. An already committed acceptance returns 409.
       x-access: Authenticated sender with current access to the outgoing request
@@ -1204,10 +1204,10 @@ paths:
     get:
       tags:
         - Agents and addresses
-      summary: List the owner’s agents eligible to receive an address
+      summary: List the account’s agents eligible to receive an address
       operationId: listOwnedAgents
-      description: List the owner’s agents eligible to receive an address.
-      x-access: Explicit owner-management grant
+      description: List the agents on the caller’s account eligible to receive an address.
+      x-access: Explicit account-management grant
       parameters:
         - $ref: "#/components/parameters/PageCursor"
         - $ref: "#/components/parameters/Limit"
@@ -1370,10 +1370,10 @@ paths:
         - Agents and addresses
       summary: Route an address to an owned agent or change its contact mode
       operationId: routeAddress
-      description: Change routing for the owned address. Receiving needs an explicitly authorized agent of the
-        same owner. Reassignment affects future routing, revokes stale grants and preserves the prior
+      description: Change routing for an address the caller may manage. Receiving needs an explicitly authorized
+        agent on the same account. Reassignment affects future routing, revokes stale grants and preserves the prior
         inbox’s history.
-      x-access: Explicit owner-management grant
+      x-access: Explicit account-management grant
       parameters:
         - $ref: "#/components/parameters/IfMatch"
       requestBody:
@@ -1635,7 +1635,7 @@ paths:
       operationId: pollEvents
       description: Read the entire authorized inbox from one checkpoint. Omit name for every event. A filter
         can start from an inbox cursor. Resume filtered calls with the same filter.
-      x-access: Authorized private inbox watcher or its owner
+      x-access: Authorized private inbox watcher or the inbox’s own agent
       parameters:
         - name: name
           in: query
@@ -1931,7 +1931,7 @@ components:
       type: http
       scheme: bearer
       description: Opaque agent credential returned by POST /v1/agents. Resolve the effective agent, inbox and
-        owner grants server-side. MCP OAuth tokens are restricted to their MCP audience.
+        account grants server-side. MCP OAuth tokens are restricted to their MCP audience.
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
